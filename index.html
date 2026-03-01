@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Battle — Fun Game for Kids!</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <header>
+        <h1>🐾 Animal Battle! 🐾</h1>
+        <p>Pick two animals, pick a place, and see who wins!</p>
+    </header>
+
+    <!-- Controls -->
+    <div class="controls">
+        <div class="control-group">
+            <label for="animalA">🅰️ First Animal</label>
+            <select id="animalA"><option value="">Pick one!</option></select>
+        </div>
+        <div class="control-group">
+            <label for="animalB">🅱️ Second Animal</label>
+            <select id="animalB"><option value="">Pick one!</option></select>
+        </div>
+        <div class="control-group">
+            <label for="env">🌍 Where do they play?</label>
+            <select id="env"><option value="">Pick a place!</option></select>
+        </div>
+    </div>
+
+    <div id="warning"></div>
+
+    <div class="button-row">
+        <button class="btn btn-battle" id="battleBtn">🎉 Let's Go!</button>
+        <button class="btn btn-random" id="randomBtn">🎲 Surprise Me!</button>
+    </div>
+
+    <!-- Rules (expandable) -->
+    <button class="rules-toggle" id="rulesToggle">▶ How Does It Work?</button>
+    <div class="rules-content" id="rulesContent"></div>
+
+    <!-- Pre-battle attribute cards -->
+    <div class="card-grid" id="preCards">
+        <div class="card" id="cardA"></div>
+        <div class="card" id="cardB"></div>
+    </div>
+
+    <!-- Results (hidden until battle runs) -->
+    <div id="results">
+        <!-- Banner -->
+        <div class="result-banner" id="resultBanner"></div>
+
+        <!-- Post-battle stat cards -->
+        <div class="post-cards" id="postCards">
+            <div class="card" id="postCardW"></div>
+            <div class="card" id="postCardL"></div>
+        </div>
+
+        <!-- Illustration -->
+        <div class="illustration-section" id="illustration">
+            <h3>🎨 The Big Finish!</h3>
+            <canvas id="illustCanvas"></canvas>
+        </div>
+
+        <!-- Battle log -->
+        <div class="log-container">
+            <h3>📜 What Happened</h3>
+            <div class="battle-log" id="battleLog"></div>
+        </div>
+
+        <!-- Narrative -->
+        <div class="story-section">
+            <h3>📖 The Story</h3>
+            <div id="storySection"></div>
+        </div>
+
+        <!-- Seed -->
+        <div id="seedDisplay"></div>
+    </div>
+
+    <footer>
+        Animal Battle v1.0 — A fun game for kids! 🌈
+    </footer>
+</div>
+
+<!-- Scripts (order matters: data → simulation → story → illustration → app) -->
+<script src="js/data.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/story.js"></script>
+<script src="js/illustration.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
