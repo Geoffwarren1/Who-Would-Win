@@ -1,6 +1,6 @@
 /**
- * story.js — Kid-friendly narrative generator.
- * Simple words, short sentences, silly tone, reads like a fun bedtime story.
+ * story.js — NBA narrative generator.
+ * Basketball color commentary, broadcast energy, real hoops language.
  */
 
 // eslint-disable-next-line no-unused-vars
@@ -8,24 +8,29 @@ const AB_STORY = (() => {
     "use strict";
 
     const ENV_INTROS = {
-        ocean: [
-            "Splish splash! Way out in the big blue ocean, the waves were rolling and the fish were watching. Something exciting was about to happen!",
-            "Deep in the ocean where the water is blue and sparkly, two animals were getting ready to play the biggest game ever!",
+        playoffs: [
+            "The arena is electric. 20,000 fans on their feet, towels waving, the floor vibrating with energy. This is playoff basketball — where legends are made and pretenders are exposed.",
+            "The spotlight is on. Confetti is loaded in the rafters for whoever comes out on top. The stakes couldn't be higher. This is what these two have worked their entire careers for.",
         ],
-        desert: [
-            "It was super duper hot! The sun was shining on the sandy desert, and even the cactuses were sweating. Two animals walked into the sand...",
-            "In the middle of the sandy desert, where it's so hot you could fry an egg on a rock, two brave animals showed up ready to play!",
+        streetball: [
+            "The blacktop is scorching. Chain nets rattle in the breeze. A crowd three-deep is pressed against the fence, phones out, waiting for someone to get embarrassed. This is streetball — no refs, no fouls, all handles.",
+            "Rucker Park. The Mecca of streetball. Legends have been made on this court — and tonight, two of the greatest are about to go at it. The DJ cuts the music. It's time.",
         ],
-        rainforest: [
-            "In the big green rainforest, the trees were SO tall you couldn't see the top! Monkeys were watching from the branches, and colorful birds flew everywhere!",
-            "Welcome to the jungle! It was warm and wet, with vines and flowers everywhere. Something fun was about to happen between two amazing animals!",
+        three_on_three: [
+            "Half-court. One ball. Make-it-take-it rules. The pace is relentless, the space is tight, and there's nowhere to hide. This format exposes weaknesses and rewards the versatile.",
+            "3-on-3 under the lights. The shot clock is short, the court is small, and every possession matters. No hiding behind teammates here — it's skill vs. skill, will vs. will.",
+        ],
+        prime_years: [
+            "Time collapses. Both players are pulled to the peak of their powers — the version that haunts defenders' nightmares and fills highlight reels. No injuries. No decline. Just pure, peak basketball.",
+            "The basketball gods have arranged something special. Both players at their absolute best — the version that made you fall in love with the game. Prime vs. prime. Let's settle this.",
         ],
     };
 
     const ENV_FLAVOR = {
-        ocean:      "the splashy waves",
-        desert:     "the hot sandy ground",
-        rainforest: "the big leafy jungle",
+        playoffs:      "the playoff stage",
+        streetball:    "the blacktop",
+        three_on_three:"the half-court",
+        prime_years:   "peak form",
     };
 
     function pick(arr, idx) {
@@ -39,37 +44,38 @@ const AB_STORY = (() => {
 
         if (w.spd > l.spd + 15) {
             moments.push(
-                `${w.name} was SO much faster! With ${w.spd} speed points compared to ${l.name}'s ${l.spd}, ` +
-                `${w.name} was always zooming around first. ${l.name} could barely keep up!`
+                `${w.name} was just too quick. With ${w.spd} athleticism compared to ${l.name}'s ${l.spd}, ` +
+                `${w.name} was always getting to their spot first, blowing by on drives, and recovering on defense. ` +
+                `${l.name} couldn't stay in front.`
             );
         }
 
         const wOrig = result.winnerOriginal;
-        if (wOrig.def >= 70) {
+        if (wOrig.def >= 78) {
             moments.push(
-                `${w.name} was super tough! With a toughness of ${wOrig.def}, every bonk and bump barely ` +
-                `did anything. It was like bumping into a fluffy brick wall!`
+                `${w.name} was locking in on the defensive end. With a defensive IQ of ${wOrig.def}, every shot ` +
+                `was contested, every drive was cut off. ${l.name} had to work for every single bucket.`
             );
         }
 
         if (l.sta <= 5 && wOrig.sta >= 60) {
             moments.push(
-                `${l.name} got SO tired! They ran out of energy while ${w.name} still had ` +
-                `plenty of juice left. That's what happens when you run out of steam!`
+                `${l.name} was gassed. Hands on knees, legs heavy, shots falling short. Meanwhile ${w.name} still had ` +
+                `a full tank — that's what elite conditioning looks like. Stamina won this one.`
             );
         }
 
-        if (wOrig.atk > l.atk + 20) {
+        if (wOrig.atk > l.atk + 15) {
             moments.push(
-                `${w.name} was way stronger! With ${wOrig.atk} power, every bonk was a BIG bonk! ` +
-                `${l.name} felt every single one!`
+                `${w.name} was simply the better scorer. With a ${wOrig.atk} scoring rating, every isolation ` +
+                `was a bucket waiting to happen. ${l.name} had no answer for that kind of offensive firepower.`
             );
         }
 
-        if (w.int >= 85) {
+        if (w.int >= 90) {
             moments.push(
-                `${w.name} is one smart cookie! With ${w.int} smarts, ${w.name} always knew ` +
-                `exactly what ${l.name} was going to do next. Like a game of chess, but with animals!`
+                `${w.name}'s basketball IQ was the X-factor. With ${w.int} BBIQ, ${w.name} was reading the defense ` +
+                `like a book — always a step ahead, always making the right play. Can't teach that kind of court vision.`
             );
         }
 
@@ -94,30 +100,30 @@ const AB_STORY = (() => {
         // 1) Scene setting
         paragraphs.push(pick(ENV_INTROS[environment], seed));
 
-        // 2) Meet the animals!
-        const wAnimal = AB_DATA.ANIMALS[winner.id];
-        const lAnimal = AB_DATA.ANIMALS[loser.id];
+        // 2) Introductions
+        const wPlayer = AB_DATA.ANIMALS[winner.id];
+        const lPlayer = AB_DATA.ANIMALS[loser.id];
         paragraphs.push(
-            `On one side was ${wAnimal.emoji} ${winner.name} — ${wAnimal.lore.toLowerCase()} ` +
-            `On the other side was ${lAnimal.emoji} ${loser.name} — ${lAnimal.lore.toLowerCase()} ` +
-            `Both animals took a deep breath. Ready... set... GO!`
+            `In one corner: ${wPlayer.emoji} ${winner.name} — ${wPlayer.lore.toLowerCase()} ` +
+            `In the other: ${lPlayer.emoji} ${loser.name} — ${lPlayer.lore.toLowerCase()} ` +
+            `The ref hands over the ball. Let's see who's really about that life.`
         );
 
         // 3) Environment impact
         paragraphs.push(buildEnvironmentParagraph(result));
 
-        // 4) Special ability moment
+        // 4) Special ability highlight
         const events = mineEvents(log);
         if (events.specials.length > 0) {
             const firstSpecial = events.specials[0];
             paragraphs.push(
-                `Then something really cool happened! ${firstSpecial.actor} used their special move — ` +
-                `${firstSpecial.ability}! ${firstSpecial.text.replace(/^[^\s]+ /, "")} ` +
-                `The crowd of watching animals went "Woooow!"`
+                `Then came the moment everyone was waiting for. ${firstSpecial.actor} pulled out their signature move — ` +
+                `the ${firstSpecial.ability}! ${firstSpecial.text.replace(/^[^\s]+ /, "")} ` +
+                `The crowd lost their minds.`
             );
         }
 
-        // 5) Two attribute-driven moments
+        // 5) Two stat-driven moments
         const moments = describeStatMoment(result);
         if (moments.length >= 2) {
             paragraphs.push(moments[0]);
@@ -125,17 +131,17 @@ const AB_STORY = (() => {
         } else if (moments.length === 1) {
             paragraphs.push(moments[0]);
             paragraphs.push(
-                `Round after round, ${winner.name} kept going strong! ` +
-                `${loser.name} tried really hard, but ${winner.name} was just having a better day.`
+                `Possession after possession, ${winner.name} kept building the lead. ` +
+                `${loser.name} fought hard, but ${winner.name} was just in a different zone tonight.`
             );
         } else {
             paragraphs.push(
-                `${winner.name} was doing great! Every round, they bonked and booped ` +
-                `while ${loser.name} tried their very best to keep up.`
+                `${winner.name} was cooking. Scoring from everywhere — the post, the mid-range, the three-point line. ` +
+                `${loser.name} gave everything they had, but it wasn't enough.`
             );
             paragraphs.push(
-                `Both animals were getting tired, but ${winner.name} had a little more left in the tank. ` +
-                `Sometimes the game just goes your way!`
+                `Both players were leaving it all on the floor, but ${winner.name} had that extra gear. ` +
+                `Sometimes greatness just shows up — and tonight, it wore ${winner.name}'s jersey.`
             );
         }
 
@@ -144,18 +150,18 @@ const AB_STORY = (() => {
             const effectTypes = [...new Set(events.statuses.map(e => e.effect))];
             const totalDmg = events.statuses.reduce((sum, e) => sum + (e.dmg || 0), 0);
             paragraphs.push(
-                `Some really funny stuff happened during the game! There were ${effectTypes.join(" and ")} ` +
-                `effects everywhere! ${events.statuses[0].target} lost ${totalDmg} hearts total just from ` +
-                `all the silly effects. That's a LOT of hearts!`
+                `The damage piled up from more than just shot-making. ${effectTypes.join(" and ")} ` +
+                `effects took their toll — ${events.statuses[0].target} lost ${totalDmg} HP total from ` +
+                `lingering effects. That's the kind of damage that changes games.`
             );
         }
 
-        // 7) The big finish!
+        // 7) The finish
         paragraphs.push(
-            `And then... the BIG FINISH! ${finalBlow.winner} ${finalBlow.verb} ${finalBlow.loser}! ` +
-            `It was ${finalBlow.noun} — the most amazing move of the whole game! ` +
-            `${finalBlow.loser} tumbled over and said "Good game, friend!" ` +
-            `Then both animals high-fived (or high-pawed, or high-finned) and went to get ice cream together. 🍦 The End!`
+            `And then — the dagger. ${finalBlow.winner} ${finalBlow.verb} ${finalBlow.loser}! ` +
+            `It was ${finalBlow.noun}. The arena erupted. ` +
+            `${finalBlow.loser} walked over, dapped up ${finalBlow.winner}, and said "Good game." ` +
+            `Respect. That's what greatness looks like. 🤝`
         );
 
         return paragraphs;
@@ -171,20 +177,20 @@ const AB_STORY = (() => {
         const wNerfs  = Object.entries(wBreak).filter(([, v]) => v.pct < 0);
         const lNerfs  = Object.entries(lBreak).filter(([, v]) => v.pct < 0);
 
-        const STAT_NAMES = { hp: "hearts", atk: "power", def: "toughness", spd: "speed", sta: "energy" };
+        const STAT_NAMES = { hp: "durability", atk: "scoring", def: "defense", spd: "athleticism", sta: "stamina" };
 
-        let text = `The ${env.name.toLowerCase()} changed things up! `;
+        let text = `The ${env.name.toLowerCase()} setting changed the matchup. `;
 
         if (wBuffs.length > 0) {
-            text += `${winner.name} got a boost — their ${wBuffs.map(([s]) => STAT_NAMES[s]).join(" and ")} went UP! `;
+            text += `${winner.name} got a boost — their ${wBuffs.map(([s]) => STAT_NAMES[s]).join(" and ")} went UP. `;
         }
         if (wNerfs.length > 0) {
-            text += `But ${winner.name}'s ${wNerfs.map(([s]) => STAT_NAMES[s]).join(" and ")} went down a little. `;
+            text += `But ${winner.name}'s ${wNerfs.map(([s]) => STAT_NAMES[s]).join(" and ")} took a hit. `;
         }
         if (lNerfs.length > 0) {
-            text += `${loser.name} had it even tougher — their ${lNerfs.map(([s]) => STAT_NAMES[s]).join(" and ")} dropped! `;
+            text += `${loser.name} had it worse — their ${lNerfs.map(([s]) => STAT_NAMES[s]).join(" and ")} dropped. `;
         }
-        text += `That's what makes the place you play SO important!`;
+        text += `Context matters. Where you play changes how you play.`;
 
         return text;
     }

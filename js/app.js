@@ -1,5 +1,5 @@
 /**
- * app.js — Main UI controller (kid-friendly version).
+ * app.js — Main UI controller (NBA version).
  * Wires up dropdowns, buttons, and results rendering.
  */
 
@@ -32,28 +32,29 @@
     const $rulesToggle   = document.getElementById("rulesToggle");
     const $resultBanner  = document.getElementById("resultBanner");
 
-    /* ───────────── Kid-friendly stat labels ─────────────── */
+    /* ───────────── NBA stat labels ────────────────────────── */
 
     const STAT_LABELS = {
-        hp:  "❤️ Hearts",
-        atk: "💪 Power",
-        def: "🛡️ Tough",
+        hp:  "❤️ HP",
+        atk: "🔥 Scoring",
+        def: "🛡️ Defense",
         spd: "⚡ Speed",
-        sta: "🔋 Energy",
+        sta: "🔋 Stamina",
     };
 
     const DOMAIN_LABELS = {
-        land:  "🌿 Land",
-        ocean: "🌊 Ocean",
+        allround: "🏀 All-Around",
+        shooter:  "🎯 Sharpshooter",
+        bigman:   "🦍 Big Man",
     };
 
     /* ───────────── Populate dropdowns ─────────────────────── */
 
     function populateSelects() {
-        const animals = AB_DATA.animalIds();
+        const players = AB_DATA.animalIds();
         const envs    = AB_DATA.environmentIds();
 
-        for (const id of animals) {
+        for (const id of players) {
             const a = AB_DATA.ANIMALS[id];
             const optA = new Option(`${a.emoji} ${a.name}`, id);
             const optB = new Option(`${a.emoji} ${a.name}`, id);
@@ -69,15 +70,15 @@
 
     /* ───────────── Attribute card rendering ────────────────── */
 
-    function renderCard(container, animalId, envId, label) {
-        if (!animalId || !envId) {
-            container.innerHTML = `<p class="card-placeholder">Pick an animal and a place to play!</p>`;
+    function renderCard(container, playerId, envId, label) {
+        if (!playerId || !envId) {
+            container.innerHTML = `<p class="card-placeholder">Select a player and setting to see stats</p>`;
             return;
         }
 
-        const base     = AB_DATA.ANIMALS[animalId];
-        const modified = AB_DATA.applyEnvironment(animalId, envId);
-        const breakdown = AB_DATA.getModifierBreakdown(animalId, envId);
+        const base     = AB_DATA.ANIMALS[playerId];
+        const modified = AB_DATA.applyEnvironment(playerId, envId);
+        const breakdown = AB_DATA.getModifierBreakdown(playerId, envId);
         const stats = ["hp", "atk", "def", "spd", "sta"];
 
         let barsHtml = "";
@@ -100,7 +101,7 @@
         container.innerHTML = `
             <div class="card-header">${label}</div>
             <h3 class="card-name">${base.emoji} ${base.name}</h3>
-            <p class="card-domain">${DOMAIN_LABELS[base.domain] || base.domain} · 🧠 Smarts ${base.int}</p>
+            <p class="card-domain">${DOMAIN_LABELS[base.domain] || base.domain} · 🧠 BBIQ ${base.int}</p>
             <p class="card-lore">${base.lore}</p>
             ${barsHtml}
             <div class="card-special">
@@ -111,13 +112,13 @@
 
     /* ───────────── Post-battle card (compact) ─────────────── */
 
-    function renderPostCard(container, animal, label, isWinner) {
+    function renderPostCard(container, player, label, isWinner) {
         const stats = ["hp", "atk", "def", "spd", "sta"];
-        const maxHp = animal.maxHp || 100;
+        const maxHp = player.maxHp || 100;
 
         let barsHtml = "";
         for (const s of stats) {
-            const val = Math.max(0, animal[s]);
+            const val = Math.max(0, player[s]);
             const maxVal = s === "hp" ? maxHp : 100;
             const barWidth = Math.min(100, (val / maxVal) * 100);
             const low = s === "hp" && val < maxHp * 0.25;
@@ -131,10 +132,10 @@
                 </div>`;
         }
 
-        const icon = isWinner ? "🏆" : "⭐";
+        const icon = isWinner ? "🏆" : "🤝";
         container.innerHTML = `
             <div class="card-header ${isWinner ? "winner-header" : "loser-header"}">${icon} ${label}</div>
-            <h3 class="card-name">${animal.name}</h3>
+            <h3 class="card-name">${player.name}</h3>
             ${barsHtml}`;
     }
 
@@ -170,7 +171,7 @@
             }
             html += `</ul>`;
         }
-        html += `<h4>⭐ Special Moves</h4><ul>`;
+        html += `<h4>⭐ Signature Moves</h4><ul>`;
         for (const id of AB_DATA.animalIds()) {
             const a = AB_DATA.ANIMALS[id];
             html += `<li><strong>${a.emoji} ${a.name}:</strong> ${a.special.name} — ${a.special.desc}</li>`;
@@ -183,7 +184,7 @@
 
     function checkWarning() {
         if ($animalA.value && $animalB.value && $animalA.value === $animalB.value) {
-            $warning.textContent = "😮 You picked the same animal twice! It'll still work — they'll play against themselves!";
+            $warning.textContent = "🤔 Same player mirror match! They'll battle themselves!";
             $warning.style.display = "block";
         } else {
             $warning.style.display = "none";
@@ -199,48 +200,39 @@
 
         if (!idA || !idB || !envId) return;
 
-        // Run simulation
         const result = AB_SIM.simulate(idA, idB, envId);
 
-        // Show results section
         $results.style.display = "block";
 
-        // Result banner
-        $resultBanner.innerHTML = `🎉 <strong>${result.winner.name}</strong> wins against <strong>${result.loser.name}</strong>! Good game!`;
+        $resultBanner.innerHTML = `🏆 <strong>${result.winner.name}</strong> defeats <strong>${result.loser.name}</strong>! Game over!`;
         $resultBanner.className = "result-banner";
 
-        // Post-battle cards
-        renderPostCard($postCardW, result.winner, `${result.winner.name} (Winner!)`, true);
-        renderPostCard($postCardL, result.loser, `${result.loser.name} (Good Try!)`, false);
+        renderPostCard($postCardW, result.winner, `${result.winner.name} (Winner)`, true);
+        renderPostCard($postCardL, result.loser, `${result.loser.name} (GG)`, false);
         $postCards.style.display = "grid";
 
-        // Battle log
         renderBattleLog(result.log);
 
-        // Story
         const paragraphs = AB_STORY.generate(result);
         renderStory(paragraphs);
 
-        // Illustration
         AB_ILLUST.draw($illustCanvas, result);
         $illustration.style.display = "block";
 
-        // Seed
-        $seedDisplay.textContent = `Game seed: ${result.seed}`;
+        $seedDisplay.textContent = `Matchup seed: ${result.seed}`;
 
-        // Scroll to results
         $results.scrollIntoView({ behavior: "smooth" });
     }
 
     /* ───────────── Randomize ──────────────────────────────── */
 
     function randomize() {
-        const animals = AB_DATA.animalIds();
+        const players = AB_DATA.animalIds();
         const envs    = AB_DATA.environmentIds();
 
-        const a = animals[Math.floor(Math.random() * animals.length)];
-        let b = animals[Math.floor(Math.random() * animals.length)];
-        while (b === a) b = animals[Math.floor(Math.random() * animals.length)];
+        const a = players[Math.floor(Math.random() * players.length)];
+        let b = players[Math.floor(Math.random() * players.length)];
+        while (b === a) b = players[Math.floor(Math.random() * players.length)];
         const e = envs[Math.floor(Math.random() * envs.length)];
 
         $animalA.value = a;
@@ -255,8 +247,8 @@
 
     function updateCards() {
         const envId = $env.value;
-        renderCard($cardA, $animalA.value, envId, "🅰️ First Animal");
-        renderCard($cardB, $animalB.value, envId, "🅱️ Second Animal");
+        renderCard($cardA, $animalA.value, envId, "🅰️ Player One");
+        renderCard($cardB, $animalB.value, envId, "🅱️ Player Two");
         $preCards.style.display = ($animalA.value || $animalB.value) ? "grid" : "none";
     }
 

@@ -1,10 +1,10 @@
 /**
- * simulation.js — Deterministic, seeded battle simulation (kid-friendly version).
+ * simulation.js — Deterministic, seeded battle simulation (NBA version).
  *
- * All combat language is playful:
- *   - "bonk", "bump", "boop", "splash", "tickle", "hug"
- *   - Status effects: dizzy, wobbly, giggly, soaked, can't-see, hugged
- *   - Final blow: gentle (pushed over, too tired, ran away giggling)
+ * Basketball language:
+ *   - "scored on", "crossed up", "posterized", "locked down"
+ *   - Status effects: ankles broken, demoralized, gassed, shook, locked up
+ *   - Final blow: signature finishing move
  */
 
 // eslint-disable-next-line no-unused-vars
@@ -43,53 +43,53 @@ const AB_SIM = (() => {
     function tickStatusEffects(fighter, log, rng) {
         let totalDot = 0;
 
-        // Giggles (from mamba's Silly Slither)
+        // Ankles broken (from Iverson's Killer Crossover)
         if (fighter.statuses.giggles > 0) {
-            const dmg = fighter.giggleDmg || 9;
+            const dmg = fighter.giggleDmg || 10;
             totalDot += dmg;
-            fighter.spd = Math.max(5, Math.round(fighter.spd * (1 - (fighter.giggleSpdDebuff || 0.10))));
-            fighter.def = Math.max(3, Math.round(fighter.def * (1 - (fighter.giggleDefDebuff || 0.08))));
+            fighter.spd = Math.max(5, Math.round(fighter.spd * (1 - (fighter.giggleSpdDebuff || 0.12))));
+            fighter.def = Math.max(3, Math.round(fighter.def * (1 - (fighter.giggleDefDebuff || 0.10))));
             fighter.statuses.giggles--;
             log.push({
                 type: "status", target: fighter.name,
-                effect: "Giggles", dmg,
-                text: `🤣 ${fighter.name} can't stop giggling! Lost ${dmg} hearts and got slower!`,
+                effect: "Ankles Broken", dmg,
+                text: `🩼 ${fighter.name} is still recovering from that crossover! Lost ${dmg} HP and can't stay in front!`,
             });
         }
 
-        // Wobbly (from bear's Bear Hug)
+        // Demoralized (from Shaq/LeBron/Giannis power moves)
         if (fighter.statuses.wobbly > 0) {
-            const dmg = fighter.wobblyDmg || 6;
+            const dmg = fighter.wobblyDmg || 7;
             totalDot += dmg;
             fighter.statuses.wobbly--;
             log.push({
                 type: "status", target: fighter.name,
-                effect: "Wobbly", dmg,
-                text: `😵‍💫 ${fighter.name} is still wobbly from that bear hug! Lost ${dmg} hearts!`,
+                effect: "Demoralized", dmg,
+                text: `😤 ${fighter.name} is still shook from that poster! Lost ${dmg} HP!`,
             });
         }
 
-        // Soaked (from orca's Big Splash in ocean)
+        // Gassed (from stamina drain in 3-on-3)
         if (fighter.statuses.soaked > 0) {
             const dmg = fighter.soakDmg || 8;
             totalDot += dmg;
             fighter.statuses.soaked--;
             log.push({
                 type: "status", target: fighter.name,
-                effect: "Soaked", dmg,
-                text: `💦 ${fighter.name} is soaking wet and shivering! Lost ${dmg} hearts!`,
+                effect: "Gassed", dmg,
+                text: `😮‍💨 ${fighter.name} is gassed! Hands on knees. Lost ${dmg} HP!`,
             });
         }
 
-        // Hugged (from octopus's Tickle Hug)
+        // Locked Up (from Magic/Bird's disruption)
         if (fighter.statuses.hugged > 0) {
             const dmg = fighter.hugDmg || 10;
             totalDot += dmg;
             fighter.statuses.hugged--;
             log.push({
                 type: "status", target: fighter.name,
-                effect: "Hugged", dmg,
-                text: `🐙 ${fighter.name} is all wrapped up in tentacles! Lost ${dmg} hearts!`,
+                effect: "Locked Up", dmg,
+                text: `🔒 ${fighter.name} can't get open! Completely locked up! Lost ${dmg} HP!`,
             });
         }
 
@@ -106,9 +106,9 @@ const AB_SIM = (() => {
 
         if (attacker.sta < 20) raw *= 0.5;
 
-        // Ink-cloud: can't see!
+        // Shook: can't shoot straight
         if (attacker.statuses.cantSee > 0) {
-            if (rng() < (attacker.inkAccDebuff || 0.30)) {
+            if (rng() < (attacker.inkAccDebuff || 0.25)) {
                 return { dmg: 0, missed: true };
             }
         }
@@ -119,12 +119,12 @@ const AB_SIM = (() => {
     /* ───────────── Single-fighter turn ─────────────────────── */
 
     function executeTurn(attacker, defender, round, envId, rng, log) {
-        // Dizzy?
+        // Dizzy = got their ankles taken / shook
         if (attacker.statuses.dizzy > 0) {
             attacker.statuses.dizzy--;
             log.push({
                 type: "stun", actor: attacker.name,
-                text: `😵 ${attacker.name} is too dizzy to do anything! Stars are spinning around their head!`,
+                text: `😵 ${attacker.name} is still picking themselves up off the floor! Lost their balance completely!`,
             });
             return;
         }
@@ -145,28 +145,30 @@ const AB_SIM = (() => {
         if (missed) {
             log.push({
                 type: "miss", actor: attacker.name, target: defender.name,
-                text: `🫣 ${attacker.name} tries to bonk ${defender.name} but can't see through the ink! Whoops!`,
+                text: `🧱 ${attacker.name} puts up a shot but it clanks off the rim! Completely rattled!`,
             });
             return;
         }
 
         let critChance = 0.10;
-        if (attacker.id === "tiger") critChance += (attacker.specialData.critBonus || 0);
+        if (["curry", "durant", "duncan", "wilt"].includes(attacker.id)) {
+            critChance += (attacker.specialData.critBonus || 0);
+        }
         const isCrit = rng() < critChance;
         const finalDmg = isCrit ? Math.round(dmg * 1.5) : dmg;
 
         defender.hp -= finalDmg;
 
-        const bonkWords = ["bonks", "bumps", "boops", "pushes", "nudges", "pokes"];
-        const word = bonkWords[Math.floor(rng() * bonkWords.length)];
+        const moveWords = ["scores on", "gets a bucket over", "drains one on", "hits the step-back over", "drives past", "pulls up on"];
+        const word = moveWords[Math.floor(rng() * moveWords.length)];
 
         log.push({
             type: isCrit ? "crit" : "attack",
             actor: attacker.name, target: defender.name,
             dmg: finalDmg,
             text: isCrit
-                ? `⭐ WOW! ${attacker.name} does a SUPER ${word.toUpperCase()} on ${defender.name}! ${finalDmg} hearts gone!`
-                : `${attacker.emoji || "🐾"} ${attacker.name} ${word} ${defender.name}! ${finalDmg} hearts gone!`,
+                ? `🔥 AND-ONE! ${attacker.name} ${word} ${defender.name} with AUTHORITY! ${finalDmg} damage!`
+                : `${attacker.emoji || "🏀"} ${attacker.name} ${word} ${defender.name}! ${finalDmg} damage!`,
         });
     }
 
@@ -174,11 +176,12 @@ const AB_SIM = (() => {
         const spec = attacker.specialData;
 
         switch (attacker.id) {
-            case "lion": {
+            /* ── Jordan: Fadeaway ── */
+            case "jordan": {
                 const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
                 if (missed) {
                     log.push({ type: "miss", actor: attacker.name, target: defender.name,
-                        text: `🦁 ${attacker.name} tries a Big Jump but can't see where to land! Oopsie!` });
+                        text: `🐐 ${attacker.name} rises for the fadeaway... rare miss! Rim rejects it!` });
                     return;
                 }
                 defender.hp -= dmg;
@@ -187,70 +190,17 @@ const AB_SIM = (() => {
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
-                    text: `🦁 ${attacker.name} does a BIG JUMP! THUMP! ${dmg} hearts!`
-                        + (dizzy ? ` ${defender.name} is dizzy! 😵` : ""),
+                    text: `🐐 ${attacker.name} rises... FADEAWAY! Nothing but net! ${dmg} damage!`
+                        + (dizzy ? ` ${defender.name} is completely shook! 😵` : ""),
                 });
                 break;
             }
-            case "tiger": {
-                const mult = round === 1 ? spec.multiplier : spec.multiplier * 0.7;
-                const { dmg, missed } = calcDamage(attacker, defender, rng, mult);
-                if (missed) {
-                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
-                        text: `🐯 ${attacker.name} tries to sneak up but trips! Silly tiger!` });
-                    return;
-                }
-                defender.hp -= dmg;
-                log.push({
-                    type: "special", actor: attacker.name, target: defender.name,
-                    ability: spec.name, dmg,
-                    text: round === 1
-                        ? `🐯 SURPRISE! ${attacker.name} sneaks up and goes POUNCE! ${dmg} hearts! What a sneak!`
-                        : `🐯 ${attacker.name} jumps out and goes POUNCE! ${dmg} hearts!`,
-                });
-                break;
-            }
-            case "orca": {
+            /* ── LeBron: Freight Train ── */
+            case "lebron": {
                 const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
                 if (missed) {
                     log.push({ type: "miss", actor: attacker.name, target: defender.name,
-                        text: `🐋 ${attacker.name} makes a big splash but misses! Water everywhere!` });
-                    return;
-                }
-                defender.hp -= dmg;
-                const knockedOver = rng() < spec.knockoverChance;
-                if (knockedOver) defender.statuses.dizzy = 1;
-                if (envId === "ocean") {
-                    defender.statuses.soaked = spec.soakDuration;
-                    defender.soakDmg = spec.soakDmgPerTurn;
-                }
-                log.push({
-                    type: "special", actor: attacker.name, target: defender.name,
-                    ability: spec.name, dmg,
-                    text: `🐋 ${attacker.name} makes a HUUUGE SPLASH! 🌊 ${dmg} hearts!`
-                        + (knockedOver ? ` ${defender.name} got knocked over! 😵` : "")
-                        + (envId === "ocean" ? ` ${defender.name} is soaking wet! 💦` : ""),
-                });
-                break;
-            }
-            case "octopus": {
-                defender.statuses.cantSee = spec.inkDuration;
-                defender.inkAccDebuff = spec.accuracyDebuff;
-                defender.statuses.hugged = spec.hugDuration;
-                defender.hugDmg = spec.hugDmg;
-                defender.spd = Math.max(5, Math.round(defender.spd * (1 - spec.spdDebuff)));
-                log.push({
-                    type: "special", actor: attacker.name, target: defender.name,
-                    ability: spec.name, dmg: 0,
-                    text: `🐙 ${attacker.name} squirts INK everywhere! PSSSHH! Then wraps all eight arms around ${defender.name} for a tickle hug! 🎉 Can't see! Can't move! Hahaha!`,
-                });
-                break;
-            }
-            case "bear": {
-                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
-                if (missed) {
-                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
-                        text: `🐻 ${attacker.name} opens arms for a bear hug but ${defender.name} dodges! So close!` });
+                        text: `👑 ${attacker.name} puts his head down and drives... blocked at the rim!` });
                     return;
                 }
                 defender.hp -= dmg;
@@ -262,16 +212,157 @@ const AB_SIM = (() => {
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
-                    text: `🐻 ${attacker.name} gives a BIIIG BEAR HUG! SQUEEEZE! ${dmg} hearts!`
-                        + (wobbly ? ` ${defender.name} is all wobbly now! 😵‍💫` : ""),
+                    text: `👑 THE FREIGHT TRAIN! ${attacker.name} barrels through the lane! POSTERIZED! ${dmg} damage!`
+                        + (wobbly ? ` ${defender.name} is demoralized after that poster! 😤` : ""),
                 });
                 break;
             }
-            case "mamba": {
-                const { dmg, missed } = calcDamage(attacker, defender, rng, 0.8);
+            /* ── Curry: Deep Range Bomb ── */
+            case "curry": {
+                const mult = round === 1 ? spec.multiplier : spec.multiplier * 0.85;
+                const { dmg, missed } = calcDamage(attacker, defender, rng, mult);
                 if (missed) {
                     log.push({ type: "miss", actor: attacker.name, target: defender.name,
-                        text: `🐍 ${attacker.name} tries a tickle boop but misses! Hehe!` });
+                        text: `🎯 ${attacker.name} pulls up from DEEP... in and out! So close!` });
+                    return;
+                }
+                defender.hp -= dmg;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: round === 1
+                        ? `🎯 BANG! BANG! ${attacker.name} from WAY DOWNTOWN! ${dmg} damage! The crowd goes INSANE!`
+                        : `🎯 ${attacker.name} pulls up from the logo — SPLASH! ${dmg} damage!`,
+                });
+                break;
+            }
+            /* ── Shaq: Shaq Attack ── */
+            case "shaq": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `🦍 ${attacker.name} goes up for the slam but gets stripped! Rare!` });
+                    return;
+                }
+                defender.hp -= dmg;
+                const wobbly = rng() < spec.wobblyChance;
+                if (wobbly) {
+                    defender.statuses.wobbly = spec.wobblyDuration;
+                    defender.wobblyDmg = spec.wobblyDmg;
+                }
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `🦍 SHAQ ATTACK! ${attacker.name} catches it in the post and SLAMS IT HOME! The rim is shaking! ${dmg} damage!`
+                        + (wobbly ? ` ${defender.name} just got put on a poster! 😤` : ""),
+                });
+                break;
+            }
+            /* ── Kobe: Mamba Mentality ── */
+            case "kobe": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `🐍 ${attacker.name} pulls up for the turnaround... rattles out! Mamba shakes it off.` });
+                    return;
+                }
+                defender.hp -= dmg;
+                const dizzy = rng() < spec.dizzyChance;
+                if (dizzy) defender.statuses.dizzy = 1;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `🐍 MAMBA MENTALITY! ${attacker.name} with the triple jab-step, turnaround fadeaway — MONEY! ${dmg} damage!`
+                        + (dizzy ? ` ${defender.name} can't believe that just went in! 😵` : ""),
+                });
+                break;
+            }
+            /* ── Giannis: Euro Step Slam ── */
+            case "giannis": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `🦌 ${attacker.name} takes off from the free-throw line but gets blocked! What a contest!` });
+                    return;
+                }
+                defender.hp -= dmg;
+                const wobbly = rng() < spec.wobblyChance;
+                if (wobbly) {
+                    defender.statuses.wobbly = spec.wobblyDuration;
+                    defender.wobblyDmg = spec.wobblyDmg;
+                }
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `🦌 ${attacker.name} takes one dribble... EURO STEP! THUNDEROUS SLAM! ${dmg} damage!`
+                        + (wobbly ? ` ${defender.name} just got posterized on national TV! 😤` : ""),
+                });
+                break;
+            }
+            /* ── Wilt: 100-Point Explosion ── */
+            case "wilt": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `💯 ${attacker.name} goes to work in the post... denied! Great defense!` });
+                    return;
+                }
+                defender.hp -= dmg;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `💯 ${attacker.name} unleashes the 100-POINT EXPLOSION! Bucket after bucket after bucket! ${dmg} damage! UNSTOPPABLE!`,
+                });
+                break;
+            }
+            /* ── Magic: Showtime No-Look ── */
+            case "magic": {
+                defender.statuses.cantSee = spec.inkDuration;
+                defender.inkAccDebuff = spec.accuracyDebuff;
+                const { dmg } = calcDamage(attacker, defender, rng, spec.multiplier || 1.6);
+                defender.hp -= dmg;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `✨ SHOWTIME! ${attacker.name} leads the break, no-look pass off the backboard TO HIMSELF! Baby hook — ${dmg} damage! ${defender.name} is completely lost on defense! 🔒`,
+                });
+                break;
+            }
+            /* ── Bird: Trash Talk Triple ── */
+            case "bird": {
+                defender.statuses.cantSee = spec.inkDuration;
+                defender.inkAccDebuff = spec.accuracyDebuff;
+                const { dmg } = calcDamage(attacker, defender, rng, spec.multiplier || 1.8);
+                defender.hp -= dmg;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `🐦 ${attacker.name} tells ${defender.name} EXACTLY where he's shooting from... DRAINS IT! ${dmg} damage! ${defender.name} is SHOOK! 🗣️`,
+                });
+                break;
+            }
+            /* ── Durant: 7-Foot Pullup ── */
+            case "durant": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `🔫 ${attacker.name} rises for the mid-range... front rim! Rare miss from the Slim Reaper.` });
+                    return;
+                }
+                defender.hp -= dmg;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `🔫 THE SLIM REAPER! ${attacker.name} rises to his full 7 feet and drains the mid-range over ${defender.name}! Unblockable! ${dmg} damage!`,
+                });
+                break;
+            }
+            /* ── Iverson: Killer Crossover ── */
+            case "iverson": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, 0.9);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `⛓️ ${attacker.name} goes between the legs... steps back... misses! Still looked cool though.` });
                     return;
                 }
                 defender.hp -= dmg;
@@ -279,14 +370,53 @@ const AB_SIM = (() => {
                 defender.giggleDmg = spec.giggleDmg;
                 defender.giggleSpdDebuff = spec.spdDebuffPerTick;
                 defender.giggleDefDebuff = spec.defDebuffPerTick;
-                if (envId === "desert") {
+                if (envId === "streetball") {
                     defender.giggleDmg += 3;
                 }
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
-                    text: `🐍 ${attacker.name} does a SILLY SLITHER and tickle boops ${defender.name}! ${dmg} hearts! Now ${defender.name} has the GIGGLES! 🤣`
-                        + (envId === "desert" ? " The hot sun makes the giggles even worse!" : ""),
+                    text: `⛓️ THE CROSSOVER! ${attacker.name} sends ${defender.name} STUMBLING! Hit 'em with the hesitation, the cross, the pull-up! ${dmg} damage! ${defender.name}'s ankles are BROKEN! 🩼`
+                        + (envId === "streetball" ? " The crowd on the sideline is going crazy!" : ""),
+                });
+                break;
+            }
+            /* ── Hakeem: Dream Shake ── */
+            case "hakeem": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `🕌 ${attacker.name} goes into the Dream Shake... double pump... rolled off! Close!` });
+                    return;
+                }
+                defender.hp -= dmg;
+                const dizzy = rng() < spec.dizzyChance;
+                if (dizzy) defender.statuses.dizzy = 1;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg,
+                    text: `🕌 THE DREAM SHAKE! ${attacker.name} pump fakes, spins, pump fakes AGAIN, up-and-under reverse layup! ${dmg} damage! BEAUTIFUL!`
+                        + (dizzy ? ` ${defender.name} is dizzy — doesn't know which way is up! 😵` : ""),
+                });
+                break;
+            }
+            /* ── Duncan: Bank Shot ── */
+            case "duncan": {
+                const { dmg, missed } = calcDamage(attacker, defender, rng, spec.multiplier);
+                if (missed) {
+                    log.push({ type: "miss", actor: attacker.name, target: defender.name,
+                        text: `🏦 ${attacker.name} goes to the glass... won't go! That almost never happens.` });
+                    return;
+                }
+                defender.hp -= dmg;
+                const isCrit = rng() < (spec.critBonus || 0.25);
+                const finalDmg = isCrit ? Math.round(dmg * 0.3) : 0;
+                if (finalDmg > 0) defender.hp -= finalDmg;
+                log.push({
+                    type: "special", actor: attacker.name, target: defender.name,
+                    ability: spec.name, dmg: dmg + finalDmg,
+                    text: `🏦 ${attacker.name} — off the glass, GOOD! The Big Fundamental with the automatic bank shot! ${dmg + finalDmg} damage!`
+                        + (isCrit ? " Perfect angle! BANKED IT IN!" : ""),
                 });
                 break;
             }
@@ -302,7 +432,6 @@ const AB_SIM = (() => {
         const a = AB_DATA.applyEnvironment(idA, envId);
         const b = AB_DATA.applyEnvironment(idB, envId);
 
-        // Attach emoji from ANIMALS data
         a.emoji = AB_DATA.ANIMALS[idA].emoji;
         b.emoji = AB_DATA.ANIMALS[idB].emoji;
 
@@ -320,7 +449,7 @@ const AB_SIM = (() => {
             const roundLog = [];
             roundLog.push({
                 type: "round", round,
-                text: `🔔 Round ${round}! Ding ding!`,
+                text: `🏀 Quarter ${round}! Ball is tipped!`,
             });
 
             const first  = a.spd >= b.spd ? a : b;
@@ -379,7 +508,7 @@ const AB_SIM = (() => {
             loser  = winner === a ? b : a;
             fullLog.push({
                 type: "timeout",
-                text: `⏰ Time's up! ${winner.name} has more energy left and wins!`,
+                text: `⏰ Buzzer beater! ${winner.name} had more left in the tank and takes it!`,
             });
         }
 
@@ -407,12 +536,19 @@ const AB_SIM = (() => {
 
     function buildFinalBlow(winner, loser, lastAction, envId) {
         const FINAL_MOVES = {
-            lion:    { verb: "does one last BIG JUMP right on top of", noun: "a super duper mega jump" },
-            tiger:   { verb: "sneaks up one last time and gives a gentle push to", noun: "the sneakiest pounce ever" },
-            orca:    { verb: "makes the BIGGEST splash ever and knocks over", noun: "a mega super splash" },
-            octopus: { verb: "wraps all eight arms around and tickles", noun: "the ultimate tickle hug" },
-            bear:    { verb: "gives the biggest, squishiest bear hug to", noun: "the world's biggest bear hug" },
-            mamba:   { verb: "does the fastest silly slither ever around", noun: "a super speedy tickle boop" },
+            jordan:  { verb: "hits the championship-winning fadeaway over", noun: "the most iconic shot in basketball history" },
+            lebron:  { verb: "throws down a chase-down block then a transition slam on", noun: "a vintage LeBron moment" },
+            curry:   { verb: "drains a half-court buzzer-beater over", noun: "the deepest three you've ever seen" },
+            shaq:    { verb: "dunks so hard the backboard shatters on", noun: "a Shaq-level destruction" },
+            kobe:    { verb: "hits the cold-blooded step-back dagger over", noun: "a pure Mamba Mentality finish" },
+            giannis: { verb: "euro-steps from the free-throw line and slams it on", noun: "a Greek Freak highlight-reel dunk" },
+            wilt:    { verb: "scores the 100th point of the night on", noun: "a historic 100-point performance" },
+            magic:   { verb: "throws the no-look pass of a lifetime and finishes over", noun: "the ultimate Showtime moment" },
+            bird:    { verb: "calls his shot and drains it right in the face of", noun: "the most disrespectful shot ever" },
+            durant:  { verb: "rises up for the unblockable 7-foot pullup over", noun: "a pure Slim Reaper finish" },
+            iverson: { verb: "crosses over and steps over", noun: "the nastiest crossover ever seen" },
+            hakeem:  { verb: "dream-shakes into an up-and-under on", noun: "the most beautiful post move ever" },
+            duncan:  { verb: "banks in the game-winner off the glass over", noun: "a Big Fundamental finish" },
         };
 
         const move = FINAL_MOVES[winner.id] || { verb: "outplays", noun: "an amazing move" };
@@ -428,7 +564,7 @@ const AB_SIM = (() => {
             environment: envId,
             verb: move.verb,
             noun: move.noun,
-            text: `🎉 THE BIG FINISH! ${winner.name} ${move.verb} ${loser.name} with ${move.noun}! ${loser.name} falls over and says "Good game!" 🤝`,
+            text: `🏆 GAME OVER! ${winner.name} ${move.verb} ${loser.name} with ${move.noun}! ${loser.name} tips their hat — "Good game." 🤝`,
         };
     }
 

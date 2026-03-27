@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animal Battle — Fun Game for Kids!</title>
+    <title>NBA Who Would Win? — 1-on-1 GOAT Debate Settler</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,31 +11,31 @@
 
     <!-- Header -->
     <header>
-        <h1>🐾 Animal Battle! 🐾</h1>
-        <p>Pick two animals, pick a place, and see who wins!</p>
+        <h1>🏀 WHO WOULD WIN? 🏀</h1>
+        <p>Pick two NBA legends. Pick the setting. Settle the debate.</p>
     </header>
 
     <!-- Controls -->
     <div class="controls">
         <div class="control-group">
-            <label for="animalA">🅰️ First Animal</label>
-            <select id="animalA"><option value="">Pick one!</option></select>
+            <label for="animalA">🅰️ Player One</label>
+            <select id="animalA"><option value="">Select player...</option></select>
         </div>
         <div class="control-group">
-            <label for="animalB">🅱️ Second Animal</label>
-            <select id="animalB"><option value="">Pick one!</option></select>
+            <label for="animalB">🅱️ Player Two</label>
+            <select id="animalB"><option value="">Select player...</option></select>
         </div>
         <div class="control-group">
-            <label for="env">🌍 Where do they play?</label>
-            <select id="env"><option value="">Pick a place!</option></select>
+            <label for="env">🏟️ Setting</label>
+            <select id="env"><option value="">Select setting...</option></select>
         </div>
     </div>
 
     <div id="warning"></div>
 
     <div class="button-row">
-        <button class="btn btn-battle" id="battleBtn">🎉 Let's Go!</button>
-        <button class="btn btn-random" id="randomBtn">🎲 Surprise Me!</button>
+        <button class="btn btn-battle" id="battleBtn">🏀 Run It</button>
+        <button class="btn btn-random" id="randomBtn">🎲 Random Matchup</button>
     </div>
 
     <!-- Rules (expandable) -->
@@ -61,19 +61,19 @@
 
         <!-- Illustration -->
         <div class="illustration-section" id="illustration">
-            <h3>🎨 The Big Finish!</h3>
+            <h3>🎬 The Final Moment</h3>
             <canvas id="illustCanvas"></canvas>
         </div>
 
         <!-- Battle log -->
         <div class="log-container">
-            <h3>📜 What Happened</h3>
+            <h3>📊 Play-by-Play</h3>
             <div class="battle-log" id="battleLog"></div>
         </div>
 
         <!-- Narrative -->
         <div class="story-section">
-            <h3>📖 The Story</h3>
+            <h3>📖 The Full Story</h3>
             <div id="storySection"></div>
         </div>
 
@@ -82,7 +82,7 @@
     </div>
 
     <footer>
-        Animal Battle v1.0 — A fun game for kids! 🌈
+        NBA Who Would Win v1.0 — Settle the GOAT debate 🏀
     </footer>
 </div>
 
