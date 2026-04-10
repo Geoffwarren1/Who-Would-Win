@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nba-game",
+      "runtimeExecutable": "/Users/geoff.warren/nba-game/.claude/serve.sh",
+      "runtimeArgs": [],
+      "port": 5050
+    }
+  ]
+}
