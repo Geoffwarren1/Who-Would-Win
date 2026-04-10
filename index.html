@@ -9,6 +9,25 @@
 <body>
 <div class="container">
 
+    <!-- Streak bar -->
+    <div id="streakBar">
+        <span id="streakCount">🔥 0</span>
+        <span id="streakLabel">day streak</span>
+        <span id="longestStreak"></span>
+    </div>
+
+    <!-- Daily Banner -->
+    <div id="dailyBanner">
+        <div class="daily-label">TODAY'S MATCHUP</div>
+        <div class="daily-matchup">
+            <span id="dailyPlayerA">—</span>
+            <span class="daily-vs">VS</span>
+            <span id="dailyPlayerB">—</span>
+        </div>
+        <div id="dailyEnvLine"></div>
+        <button class="btn btn-daily" id="dailyBtn">🏀 Run Today's Battle</button>
+    </div>
+
     <!-- Header -->
     <header>
         <h1>🏀 WHO WOULD WIN? 🏀</h1>
@@ -43,15 +62,24 @@
     <div class="rules-content" id="rulesContent"></div>
 
     <!-- Pre-battle attribute cards -->
-    <div class="card-grid" id="preCards">
+    <div class="card-grid" id="preCards" style="display:none">
         <div class="card" id="cardA"></div>
         <div class="card" id="cardB"></div>
     </div>
 
     <!-- Results (hidden until battle runs) -->
-    <div id="results">
+    <div id="results" style="display:none">
+        <!-- Upset badge -->
+        <div id="upsetBadge" style="display:none"></div>
+
         <!-- Banner -->
         <div class="result-banner" id="resultBanner"></div>
+
+        <!-- Share section -->
+        <div id="shareSection" style="display:none">
+            <button class="btn-share" id="shareBtn">📋 Copy Result</button>
+            <span id="shareFeedback" style="display:none">Copied! Send it in the group chat 🏀</span>
+        </div>
 
         <!-- Post-battle stat cards -->
         <div class="post-cards" id="postCards">
@@ -82,12 +110,14 @@
     </div>
 
     <footer>
-        NBA Who Would Win v1.0 — Settle the GOAT debate 🏀
+        NBA Who Would Win v2.0 — Settle the GOAT debate 🏀<br>
+        <span class="attribution">Player images via <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (CC BY-SA)</span>
     </footer>
 </div>
 
-<!-- Scripts (order matters: data → simulation → story → illustration → app) -->
+<!-- Scripts (order matters: data → daily → simulation → story → illustration → app) -->
 <script src="js/data.js"></script>
+<script src="js/daily.js"></script>
 <script src="js/simulation.js"></script>
 <script src="js/story.js"></script>
 <script src="js/illustration.js"></script>

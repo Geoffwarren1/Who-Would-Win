@@ -47,8 +47,8 @@ const AB_SIM = (() => {
         if (fighter.statuses.giggles > 0) {
             const dmg = fighter.giggleDmg || 10;
             totalDot += dmg;
-            fighter.spd = Math.max(5, Math.round(fighter.spd * (1 - (fighter.giggleSpdDebuff || 0.12))));
-            fighter.def = Math.max(3, Math.round(fighter.def * (1 - (fighter.giggleDefDebuff || 0.10))));
+            fighter.speed   = Math.max(5, Math.round(fighter.speed   * (1 - (fighter.giggleSpdDebuff || 0.12))));
+            fighter.defense = Math.max(3, Math.round(fighter.defense * (1 - (fighter.giggleDefDebuff || 0.10))));
             fighter.statuses.giggles--;
             log.push({
                 type: "status", target: fighter.name,
@@ -101,10 +101,10 @@ const AB_SIM = (() => {
 
     function calcDamage(attacker, defender, rng, specialMult = 1.0) {
         const roll = 0.8 + rng() * 0.4;
-        let raw = attacker.atk * 0.30 * roll * specialMult;
-        raw *= (100 / (100 + defender.def));
+        let raw = attacker.scoring * 0.30 * roll * specialMult;
+        raw *= (100 / (100 + defender.defense));
 
-        if (attacker.sta < 20) raw *= 0.5;
+        if (attacker.stamina < 20) raw *= 0.5;
 
         // Shook: can't shoot straight
         if (attacker.statuses.cantSee > 0) {
@@ -119,7 +119,6 @@ const AB_SIM = (() => {
     /* ───────────── Single-fighter turn ─────────────────────── */
 
     function executeTurn(attacker, defender, round, envId, rng, log) {
-        // Dizzy = got their ankles taken / shook
         if (attacker.statuses.dizzy > 0) {
             attacker.statuses.dizzy--;
             log.push({
@@ -150,9 +149,13 @@ const AB_SIM = (() => {
             return;
         }
 
+        // Base crit + shooting stat bonus for elite shooters (2K shooting rating matters)
         let critChance = 0.10;
-        if (["curry", "durant", "duncan", "wilt"].includes(attacker.id)) {
+        if (["curry", "durant", "bird"].includes(attacker.id)) {
             critChance += (attacker.specialData.critBonus || 0);
+        }
+        if (attacker.shooting >= 85) {
+            critChance += (attacker.shooting - 85) / 200;
         }
         const isCrit = rng() < critChance;
         const finalDmg = isCrit ? Math.round(dmg * 1.5) : dmg;
@@ -204,16 +207,13 @@ const AB_SIM = (() => {
                     return;
                 }
                 defender.hp -= dmg;
-                const wobbly = rng() < spec.wobblyChance;
-                if (wobbly) {
-                    defender.statuses.wobbly = spec.wobblyDuration;
-                    defender.wobblyDmg = spec.wobblyDmg;
-                }
+                const wobLbj = rng() < spec.wobblyChance;
+                if (wobLbj) { defender.statuses.wobbly = spec.wobblyDuration; defender.wobblyDmg = spec.wobblyDmg; }
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
                     text: `👑 THE FREIGHT TRAIN! ${attacker.name} barrels through the lane! POSTERIZED! ${dmg} damage!`
-                        + (wobbly ? ` ${defender.name} is demoralized after that poster! 😤` : ""),
+                        + (wobLbj ? ` ${defender.name} is demoralized after that poster! 😤` : ""),
                 });
                 break;
             }
@@ -245,16 +245,14 @@ const AB_SIM = (() => {
                     return;
                 }
                 defender.hp -= dmg;
-                const wobbly = rng() < spec.wobblyChance;
-                if (wobbly) {
-                    defender.statuses.wobbly = spec.wobblyDuration;
-                    defender.wobblyDmg = spec.wobblyDmg;
-                }
+                const dunkBoost = attacker.dunking > 90 ? 0.10 : 0;
+                const wobShaq = rng() < (spec.wobblyChance + dunkBoost);
+                if (wobShaq) { defender.statuses.wobbly = spec.wobblyDuration; defender.wobblyDmg = spec.wobblyDmg; }
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
                     text: `🦍 SHAQ ATTACK! ${attacker.name} catches it in the post and SLAMS IT HOME! The rim is shaking! ${dmg} damage!`
-                        + (wobbly ? ` ${defender.name} just got put on a poster! 😤` : ""),
+                        + (wobShaq ? ` ${defender.name} just got put on a poster! 😤` : ""),
                 });
                 break;
             }
@@ -267,13 +265,13 @@ const AB_SIM = (() => {
                     return;
                 }
                 defender.hp -= dmg;
-                const dizzy = rng() < spec.dizzyChance;
-                if (dizzy) defender.statuses.dizzy = 1;
+                const dizzyKobe = rng() < spec.dizzyChance;
+                if (dizzyKobe) defender.statuses.dizzy = 1;
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
                     text: `🐍 MAMBA MENTALITY! ${attacker.name} with the triple jab-step, turnaround fadeaway — MONEY! ${dmg} damage!`
-                        + (dizzy ? ` ${defender.name} can't believe that just went in! 😵` : ""),
+                        + (dizzyKobe ? ` ${defender.name} can't believe that just went in! 😵` : ""),
                 });
                 break;
             }
@@ -286,16 +284,14 @@ const AB_SIM = (() => {
                     return;
                 }
                 defender.hp -= dmg;
-                const wobbly = rng() < spec.wobblyChance;
-                if (wobbly) {
-                    defender.statuses.wobbly = spec.wobblyDuration;
-                    defender.wobblyDmg = spec.wobblyDmg;
-                }
+                const dunkGBoost = attacker.dunking > 90 ? 0.08 : 0;
+                const wobGiannis = rng() < (spec.wobblyChance + dunkGBoost);
+                if (wobGiannis) { defender.statuses.wobbly = spec.wobblyDuration; defender.wobblyDmg = spec.wobblyDmg; }
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
                     text: `🦌 ${attacker.name} takes one dribble... EURO STEP! THUNDEROUS SLAM! ${dmg} damage!`
-                        + (wobbly ? ` ${defender.name} just got posterized on national TV! 😤` : ""),
+                        + (wobGiannis ? ` ${defender.name} just got posterized on national TV! 😤` : ""),
                 });
                 break;
             }
@@ -319,12 +315,12 @@ const AB_SIM = (() => {
             case "magic": {
                 defender.statuses.cantSee = spec.inkDuration;
                 defender.inkAccDebuff = spec.accuracyDebuff;
-                const { dmg } = calcDamage(attacker, defender, rng, spec.multiplier || 1.6);
-                defender.hp -= dmg;
+                const { dmg: dmgMagic } = calcDamage(attacker, defender, rng, spec.multiplier || 1.6);
+                defender.hp -= dmgMagic;
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
-                    ability: spec.name, dmg,
-                    text: `✨ SHOWTIME! ${attacker.name} leads the break, no-look pass off the backboard TO HIMSELF! Baby hook — ${dmg} damage! ${defender.name} is completely lost on defense! 🔒`,
+                    ability: spec.name, dmg: dmgMagic,
+                    text: `✨ SHOWTIME! ${attacker.name} leads the break, no-look pass off the backboard TO HIMSELF! Baby hook — ${dmgMagic} damage! ${defender.name} is completely lost on defense! 🔒`,
                 });
                 break;
             }
@@ -332,12 +328,12 @@ const AB_SIM = (() => {
             case "bird": {
                 defender.statuses.cantSee = spec.inkDuration;
                 defender.inkAccDebuff = spec.accuracyDebuff;
-                const { dmg } = calcDamage(attacker, defender, rng, spec.multiplier || 1.8);
-                defender.hp -= dmg;
+                const { dmg: dmgBird } = calcDamage(attacker, defender, rng, spec.multiplier || 1.8);
+                defender.hp -= dmgBird;
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
-                    ability: spec.name, dmg,
-                    text: `🐦 ${attacker.name} tells ${defender.name} EXACTLY where he's shooting from... DRAINS IT! ${dmg} damage! ${defender.name} is SHOOK! 🗣️`,
+                    ability: spec.name, dmg: dmgBird,
+                    text: `🐦 ${attacker.name} tells ${defender.name} EXACTLY where he's shooting from... DRAINS IT! ${dmgBird} damage! ${defender.name} is SHOOK! 🗣️`,
                 });
                 break;
             }
@@ -370,9 +366,7 @@ const AB_SIM = (() => {
                 defender.giggleDmg = spec.giggleDmg;
                 defender.giggleSpdDebuff = spec.spdDebuffPerTick;
                 defender.giggleDefDebuff = spec.defDebuffPerTick;
-                if (envId === "streetball") {
-                    defender.giggleDmg += 3;
-                }
+                if (envId === "streetball") { defender.giggleDmg += 3; }
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
@@ -390,13 +384,13 @@ const AB_SIM = (() => {
                     return;
                 }
                 defender.hp -= dmg;
-                const dizzy = rng() < spec.dizzyChance;
-                if (dizzy) defender.statuses.dizzy = 1;
+                const dizzyHakeem = rng() < spec.dizzyChance;
+                if (dizzyHakeem) defender.statuses.dizzy = 1;
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
                     ability: spec.name, dmg,
                     text: `🕌 THE DREAM SHAKE! ${attacker.name} pump fakes, spins, pump fakes AGAIN, up-and-under reverse layup! ${dmg} damage! BEAUTIFUL!`
-                        + (dizzy ? ` ${defender.name} is dizzy — doesn't know which way is up! 😵` : ""),
+                        + (dizzyHakeem ? ` ${defender.name} is dizzy — doesn't know which way is up! 😵` : ""),
                 });
                 break;
             }
@@ -409,18 +403,35 @@ const AB_SIM = (() => {
                     return;
                 }
                 defender.hp -= dmg;
-                const isCrit = rng() < (spec.critBonus || 0.25);
-                const finalDmg = isCrit ? Math.round(dmg * 0.3) : 0;
-                if (finalDmg > 0) defender.hp -= finalDmg;
+                const isCritDuncan = rng() < (spec.critBonus || 0.25);
+                const bonusDmg = isCritDuncan ? Math.round(dmg * 0.3) : 0;
+                if (bonusDmg > 0) defender.hp -= bonusDmg;
                 log.push({
                     type: "special", actor: attacker.name, target: defender.name,
-                    ability: spec.name, dmg: dmg + finalDmg,
-                    text: `🏦 ${attacker.name} — off the glass, GOOD! The Big Fundamental with the automatic bank shot! ${dmg + finalDmg} damage!`
-                        + (isCrit ? " Perfect angle! BANKED IT IN!" : ""),
+                    ability: spec.name, dmg: dmg + bonusDmg,
+                    text: `🏦 ${attacker.name} — off the glass, GOOD! The Big Fundamental with the automatic bank shot! ${dmg + bonusDmg} damage!`
+                        + (isCritDuncan ? " Perfect angle! BANKED IT IN!" : ""),
                 });
                 break;
             }
         }
+    }
+
+    /* ───────────── Upset detection ─────────────────────────── */
+
+    function calcUpset(idA, idB, winnerId) {
+        const pA = AB_DATA.ANIMALS[idA];
+        const pB = AB_DATA.ANIMALS[idB];
+        const ratingA = pA.scoring + pA.defense + pA.iq;
+        const ratingB = pB.scoring + pB.defense + pB.iq;
+        const favoriteId = ratingA >= ratingB ? idA : idB;
+        const diff = Math.abs(ratingA - ratingB);
+
+        if (winnerId !== favoriteId && diff > 0) {
+            const flames = Math.min(5, Math.max(1, Math.ceil(diff / 20)));
+            return { isUpset: true, flames, ratingDiff: diff, favoriteId };
+        }
+        return { isUpset: false, flames: 0, ratingDiff: diff, favoriteId };
     }
 
     /* ───────────── Main simulation entry-point ────────────── */
@@ -429,8 +440,9 @@ const AB_SIM = (() => {
         const seed = makeSeed(idA, idB, envId);
         const rng  = mulberry32(seed);
 
-        const a = AB_DATA.applyEnvironment(idA, envId);
-        const b = AB_DATA.applyEnvironment(idB, envId);
+        // Spread into plain objects so all stats are own properties (no getter issues)
+        const a = { ...AB_DATA.applyEnvironment(idA, envId) };
+        const b = { ...AB_DATA.applyEnvironment(idB, envId) };
 
         a.emoji = AB_DATA.ANIMALS[idA].emoji;
         b.emoji = AB_DATA.ANIMALS[idB].emoji;
@@ -447,45 +459,26 @@ const AB_SIM = (() => {
 
         for (let round = 1; round <= MAX_ROUNDS; round++) {
             const roundLog = [];
-            roundLog.push({
-                type: "round", round,
-                text: `🏀 Quarter ${round}! Ball is tipped!`,
-            });
+            roundLog.push({ type: "round", round, text: `🏀 Quarter ${round}! Ball is tipped!` });
 
-            const first  = a.spd >= b.spd ? a : b;
+            const first  = a.speed >= b.speed ? a : b;
             const second = first === a ? b : a;
 
             tickStatusEffects(first, roundLog, rng);
-            if (first.hp <= 0) {
-                lastAction = roundLog[roundLog.length - 1];
-                fullLog.push(...roundLog);
-                break;
-            }
+            if (first.hp <= 0) { lastAction = roundLog[roundLog.length - 1]; fullLog.push(...roundLog); break; }
             tickStatusEffects(second, roundLog, rng);
-            if (second.hp <= 0) {
-                lastAction = roundLog[roundLog.length - 1];
-                fullLog.push(...roundLog);
-                break;
-            }
+            if (second.hp <= 0) { lastAction = roundLog[roundLog.length - 1]; fullLog.push(...roundLog); break; }
 
             executeTurn(first, second, round, envId, rng, roundLog);
-            if (second.hp <= 0) {
-                lastAction = roundLog[roundLog.length - 1];
-                fullLog.push(...roundLog);
-                break;
-            }
+            if (second.hp <= 0) { lastAction = roundLog[roundLog.length - 1]; fullLog.push(...roundLog); break; }
 
             executeTurn(second, first, round, envId, rng, roundLog);
-            if (first.hp <= 0) {
-                lastAction = roundLog[roundLog.length - 1];
-                fullLog.push(...roundLog);
-                break;
-            }
+            if (first.hp <= 0) { lastAction = roundLog[roundLog.length - 1]; fullLog.push(...roundLog); break; }
 
             const drainA = 5 + Math.round(rng() * 3);
             const drainB = 5 + Math.round(rng() * 3);
-            a.sta = Math.max(0, a.sta - drainA);
-            b.sta = Math.max(0, b.sta - drainB);
+            a.stamina = Math.max(0, a.stamina - drainA);
+            b.stamina = Math.max(0, b.stamina - drainB);
 
             if (a.specialCooldown > 0) a.specialCooldown--;
             if (b.specialCooldown > 0) b.specialCooldown--;
@@ -497,23 +490,20 @@ const AB_SIM = (() => {
 
         let winner, loser;
         if (a.hp <= 0 && b.hp <= 0) {
-            winner = resolveWinner(a, b, rng);
-            loser  = winner === a ? b : a;
+            winner = resolveWinner(a, b, rng); loser = winner === a ? b : a;
         } else if (a.hp <= 0) {
             winner = b; loser = a;
         } else if (b.hp <= 0) {
             winner = a; loser = b;
         } else {
-            winner = resolveWinner(a, b, rng);
-            loser  = winner === a ? b : a;
-            fullLog.push({
-                type: "timeout",
-                text: `⏰ Buzzer beater! ${winner.name} had more left in the tank and takes it!`,
-            });
+            winner = resolveWinner(a, b, rng); loser = winner === a ? b : a;
+            fullLog.push({ type: "timeout", text: `⏰ Buzzer beater! ${winner.name} had more left in the tank and takes it!` });
         }
 
         const finalBlow = buildFinalBlow(winner, loser, lastAction, envId);
         fullLog.push(finalBlow);
+
+        const upsetInfo = calcUpset(idA, idB, winner.id);
 
         return {
             winner: { ...winner },
@@ -524,13 +514,14 @@ const AB_SIM = (() => {
             log: fullLog,
             finalBlow,
             seed,
+            upset: upsetInfo,
         };
     }
 
     function resolveWinner(a, b, rng) {
-        if (a.hp !== b.hp) return a.hp > b.hp ? a : b;
-        if (a.spd !== b.spd) return a.spd > b.spd ? a : b;
-        if (a.int !== b.int) return a.int > b.int ? a : b;
+        if (a.hp    !== b.hp)    return a.hp    > b.hp    ? a : b;
+        if (a.speed !== b.speed) return a.speed > b.speed ? a : b;
+        if (a.iq    !== b.iq)    return a.iq    > b.iq    ? a : b;
         return rng() < 0.5 ? a : b;
     }
 
@@ -555,15 +546,10 @@ const AB_SIM = (() => {
 
         return {
             type: "final",
-            winner: winner.name,
-            winnerId: winner.id,
-            winnerEmoji: winner.emoji || "🏆",
-            loser: loser.name,
-            loserId: loser.id,
-            loserEmoji: loser.emoji || "😴",
+            winner: winner.name, winnerId: winner.id, winnerEmoji: winner.emoji || "🏆",
+            loser: loser.name,   loserId: loser.id,   loserEmoji: loser.emoji || "😴",
             environment: envId,
-            verb: move.verb,
-            noun: move.noun,
+            verb: move.verb, noun: move.noun,
             text: `🏆 GAME OVER! ${winner.name} ${move.verb} ${loser.name} with ${move.noun}! ${loser.name} tips their hat — "Good game." 🤝`,
         };
     }
