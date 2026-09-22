@@ -2,8 +2,6 @@
 
 Pick two NBA legends, choose the setting, and settle the GOAT debate — with a full play-by-play, a narrative breakdown, and a canvas illustration of the final moment.
 
-Same matchup + same setting = same winner every time. Deterministic and reproducible.
-
 ## How to Play
 
 No install needed! Just open the file:
